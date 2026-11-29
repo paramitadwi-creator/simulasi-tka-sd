@@ -97,7 +97,7 @@ let answers = {}, flagged = new Set(), timerId = null, secondsLeft = 600, hasSub
 let checkedAnswers = new Set();
 
 // Versi aset; samakan dengan ?v= pada index.html setiap kali file JS/CSS berubah
-const VERSI_APLIKASI = "2026.11.29-2";
+const VERSI_APLIKASI = "2026.11.29-3";
 // Akses localStorage yang aman: penyimpanan bisa diblokir browser (mis. data situs dimatikan)
 // atau isinya rusak. Bila gagal, aplikasi tetap berjalan; hanya penyimpanannya yang dilewati.
 function bacaPenyimpanan(kunci) { try { return localStorage.getItem(kunci); } catch (e) { return null; } }
