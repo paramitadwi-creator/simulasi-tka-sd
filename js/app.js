@@ -235,7 +235,7 @@ function pilihSoalKuisHarian(pool) {
     const jumlah = target[tingkat];
     const semuaTingkat = valid.filter(q => q.difficulty === tingkat && !terpilih.some(x => x.id === q.id));
     const belumDipakai = semuaTingkat.filter(q => !pernahDipakai.has(q.id));
-    const kandidat = acakSalinan([...belumDipakai, ...semuaTingkat.filter(q => pernahDipakai.has(q.id))]);
+    const kandidat = [...acakSalinan(belumDipakai), ...acakSalinan(semuaTingkat.filter(q => pernahDipakai.has(q.id)))];
     if (kandidat.length < jumlah) return { soal: [], kekurangan: { tingkat, dibutuhkan: jumlah, tersedia: kandidat.length } };
     terpilih.push(...kandidat.slice(0, jumlah));
   }
@@ -543,6 +543,10 @@ $("practiceMode").addEventListener("click", () => beginQuiz("practice"));
 $("examMode").addEventListener("click", () => beginQuiz("exam"));
 $("adaptiveMode").addEventListener("click", () => beginQuiz("adaptive"));
 $("dailyMode").addEventListener("click", () => beginQuiz("daily"));
+document.querySelectorAll("[data-daily-subject]").forEach(btn => btn.addEventListener("click", () => {
+  currentSubject = btn.dataset.dailySubject;
+  beginQuiz("daily");
+}));
 $("backHome").addEventListener("click", confirmExitQuiz);
 $("prevButton").addEventListener("click", () => moveQuestion(-1));
 $("nextButton").addEventListener("click", () => moveQuestion(1));
