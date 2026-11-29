@@ -542,7 +542,6 @@ setupModal.addEventListener("click", e => { if (e.target === setupModal) setupMo
 $("practiceMode").addEventListener("click", () => beginQuiz("practice"));
 $("examMode").addEventListener("click", () => beginQuiz("exam"));
 $("adaptiveMode").addEventListener("click", () => beginQuiz("adaptive"));
-$("dailyMode").addEventListener("click", () => beginQuiz("daily"));
 document.querySelectorAll("[data-daily-subject]").forEach(btn => btn.addEventListener("click", () => {
   currentSubject = btn.dataset.dailySubject;
   beginQuiz("daily");
