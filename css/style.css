@@ -2163,7 +2163,7 @@ footer small { font-size: var(--text-sm); color: var(--color-on-dark-2); }
 
 /* Kuis Harian TKA */
 .daily-section { padding: clamp(2.5rem, 6vw, 5rem) var(--gutter); background: var(--color-primary-tint); }
-.daily-inner { width: min(100%, var(--content-width)); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, .9fr); gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+.daily-inner { width: min(100%, var(--content-max)); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, .9fr); gap: clamp(2rem, 5vw, 4rem); align-items: center; }
 .daily-copy h2 { margin: .55rem 0 .75rem; font-size: clamp(1.8rem, 4vw, 2.5rem); }
 .daily-copy p { max-width: 560px; color: var(--color-ink-2); line-height: var(--leading-relaxed); }
 .daily-composition { display: flex; flex-wrap: wrap; gap: .65rem 1rem; margin-top: 1.25rem; font-size: var(--text-sm); font-weight: var(--weight-semibold); }
