@@ -359,7 +359,7 @@
     if (!penyimpanan) return false;
     semuaKunci().forEach((k) => { if (k !== K_SKEMA) hapusKunci(k); });
     hapusKunci("tkaSessionHistory");
-    hapusKunci("tkaSkillProgress");
+    hapusKunci("tkaSkillProgress");\n    hapusKunci("tkaDailyRecentIds"); // reset variasi Kuis Harian saat seluruh riwayat dihapus
     kabari();
     return true;
   }
