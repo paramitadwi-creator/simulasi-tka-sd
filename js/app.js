@@ -97,7 +97,7 @@ let answers = {}, flagged = new Set(), timerId = null, secondsLeft = 600, hasSub
 let checkedAnswers = new Set();
 
 // Versi aset; samakan dengan ?v= pada index.html setiap kali file JS/CSS berubah
-const VERSI_APLIKASI = "2026.11.29-1";
+const VERSI_APLIKASI = "2026.11.29-2";
 // Akses localStorage yang aman: penyimpanan bisa diblokir browser (mis. data situs dimatikan)
 // atau isinya rusak. Bila gagal, aplikasi tetap berjalan; hanya penyimpanannya yang dilewati.
 function bacaPenyimpanan(kunci) { try { return localStorage.getItem(kunci); } catch (e) { return null; } }
@@ -224,9 +224,9 @@ function acakSalinan(daftar) {
   return hasil;
 }
 
-// Kuis Harian: komposisi tetap 1 mudah, 3 sedang, 11 sulit.
+// Kuis Harian: mengikuti komposisi TKA 20% mudah, 40% sedang, 40% sulit.
 function pilihSoalKuisHarian(pool) {
-  const target = { mudah: 1, sedang: 3, sulit: 11 };
+  const target = { mudah: 3, sedang: 6, sulit: 6 };
   const tersimpan = bacaObjekTersimpan("tkaDailyRecentIds");
   const pernahDipakai = new Set(Array.isArray(tersimpan[currentSubject]) ? tersimpan[currentSubject] : []);
   const valid = pool.filter(q => q && typeof q.id === "string" && Object.prototype.hasOwnProperty.call(target, q.difficulty));
@@ -1086,7 +1086,7 @@ secondsLeft = mode === "daily" ? 0 : durasiSesi(mode, currentSubject);
   quizShell.hidden = false; resultShell.hidden = true;
   $("quizSubjectTitle").textContent = namaMapel[currentSubject];
  $("quizModeLabel").textContent =
-    mode === "daily" ? "Kuis Harian · 15 soal · 1 mudah, 3 sedang, 11 sulit" :
+    mode === "daily" ? "Kuis Harian · 15 soal · 3 mudah, 6 sedang, 6 sulit" :
     mode === "practice" ? "Mode latihan" :
     mode === "adaptive" ? "Latihan adaptif · fokus pada kelemahanmu" :
     "Mode simulasi · pembahasan setelah selesai";
