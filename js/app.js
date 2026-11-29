@@ -245,7 +245,9 @@ function pilihSoalKuisHarian(pool) {
 function simpanRiwayatIDKuisHarian(soal) {
   const riwayat = bacaObjekTersimpan("tkaDailyRecentIds");
   const lama = Array.isArray(riwayat[currentSubject]) ? riwayat[currentSubject] : [];
-  // Simpan semua ID yang pernah muncul. Dengan stok < 300 soal/mapel, ukuran ini kecil dan\n  // mencegah soal sesi pertama muncul lagi setelah 10 kali pengerjaan.\n  riwayat[currentSubject] = [...new Set([...lama, ...soal.map(q => q.id)])];
+  // Simpan semua ID yang pernah muncul. Dengan stok < 300 soal/mapel, ukuran ini kecil dan
+  // mencegah soal sesi pertama muncul lagi setelah 10 kali pengerjaan.
+  riwayat[currentSubject] = [...new Set([...lama, ...soal.map(q => q.id)])];
   tulisPenyimpanan("tkaDailyRecentIds", JSON.stringify(riwayat));
 }
 
