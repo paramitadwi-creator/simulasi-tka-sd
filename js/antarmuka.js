@@ -368,7 +368,7 @@
       else pesan = "Semua soal sudah dijawab. Setelah dikumpulkan, jawaban tidak bisa diubah lagi.";
 
       return tanya({
-        judul: latihan ? "Akhiri latihan?" : "Selesaikan simulasi?",
+        judul: latihan ? "Akhiri latihan?" : mode === "daily" ? "Selesaikan kuis?" : "Selesaikan simulasi?",
         pesan,
         detail: wadah,
         ok: adaMasalah ? "Tetap selesaikan" : "Ya, kumpulkan",
