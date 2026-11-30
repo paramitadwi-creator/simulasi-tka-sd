@@ -1189,7 +1189,9 @@ if (q.image) {
   // TAMPILAN: pakai berkas versi tetap dari manifest aset (js/aset.js); bila tidak ada, jalur sumber
   img.src = window.Aset ? window.Aset.src(q.image) : q.image;
   img.alt = q.imageAlt || "Gambar stimulus soal";
-  img.loading = "lazy";
+  // Gambar berada di panel kuis yang awalnya tersembunyi; muat langsung saat soal dirender.
+  img.loading = "eager";
+  img.decoding = "async";
   stimulusBox.appendChild(img);
 }
 
