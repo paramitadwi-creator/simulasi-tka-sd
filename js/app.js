@@ -1186,12 +1186,21 @@ if (q.stimulus) {
 
 if (q.image) {
   const img = document.createElement("img");
-  // TAMPILAN: pakai berkas versi tetap dari manifest aset (js/aset.js); bila tidak ada, jalur sumber
-  img.src = window.Aset ? window.Aset.src(q.image) : q.image;
+  // Utamakan berkas versi tetap; jika gagal dimuat, coba jalur gambar sumber.
+  const srcVersi = window.Aset ? window.Aset.src(q.image) : q.image;
+  img.src = srcVersi;
   img.alt = q.imageAlt || "Gambar stimulus soal";
   // Gambar berada di panel kuis yang awalnya tersembunyi; muat langsung saat soal dirender.
   img.loading = "eager";
   img.decoding = "async";
+  img.onerror = () => {
+    if (img.dataset.fallbackTried !== "1" && srcVersi !== q.image) {
+      img.dataset.fallbackTried = "1";
+      img.src = q.image;
+      return;
+    }
+    console.warn("Gambar soal gagal dimuat:", q.id, img.src);
+  };
   stimulusBox.appendChild(img);
 }
 
