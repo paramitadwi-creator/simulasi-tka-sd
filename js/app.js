@@ -224,30 +224,20 @@ function acakSalinan(daftar) {
   return hasil;
 }
 
-// Kuis Harian: mengikuti komposisi TKA 20% mudah, 40% sedang, 40% sulit.
+// Kuis Harian: algoritma ada di js/kuis-harian.js (window.KuisHarian, diuji alat/uji-kuis-harian.js).
+// 3 mudah, 6 sedang, 6 sulit; merata per elemen kisi-kisi; mengutamakan soal yang belum pernah dipakai.
 function pilihSoalKuisHarian(pool) {
-  const target = { mudah: 3, sedang: 6, sulit: 6 };
-  const tersimpan = bacaObjekTersimpan("tkaDailyRecentIds");
-  const pernahDipakai = new Set(Array.isArray(tersimpan[currentSubject]) ? tersimpan[currentSubject] : []);
-  const valid = pool.filter(q => q && typeof q.id === "string" && Object.prototype.hasOwnProperty.call(target, q.difficulty));
-  const terpilih = [];
-  for (const tingkat of URUTAN_KESULITAN) {
-    const jumlah = target[tingkat];
-    const semuaTingkat = valid.filter(q => q.difficulty === tingkat && !terpilih.some(x => x.id === q.id));
-    const belumDipakai = semuaTingkat.filter(q => !pernahDipakai.has(q.id));
-    const kandidat = [...acakSalinan(belumDipakai), ...acakSalinan(semuaTingkat.filter(q => pernahDipakai.has(q.id)))];
-    if (kandidat.length < jumlah) return { soal: [], kekurangan: { tingkat, dibutuhkan: jumlah, tersedia: kandidat.length } };
-    terpilih.push(...kandidat.slice(0, jumlah));
-  }
-  return { soal: acakSalinan(terpilih), kekurangan: null };
+  const KH = window.KuisHarian;
+  return KH.pilihSoal(pool, {
+    dipakai: KH.bacaRiwayat(bacaObjekTersimpan("tkaDailyRecentIds"), currentSubject),
+    kisiMapel: (window.kisiKisiTKA || {})[currentSubject] || null,
+    indikator: indikatorSoal
+  });
 }
 
+// Simpan semua ID yang pernah muncul per mapel (stok < 400 soal/mapel, ukurannya kecil).
 function simpanRiwayatIDKuisHarian(soal) {
-  const riwayat = bacaObjekTersimpan("tkaDailyRecentIds");
-  const lama = Array.isArray(riwayat[currentSubject]) ? riwayat[currentSubject] : [];
-  // Simpan semua ID yang pernah muncul. Dengan stok < 300 soal/mapel, ukuran ini kecil dan
-  // mencegah soal sesi pertama muncul lagi setelah 10 kali pengerjaan.
-  riwayat[currentSubject] = [...new Set([...lama, ...soal.map(q => q.id)])];
+  const riwayat = window.KuisHarian.catatRiwayat(bacaObjekTersimpan("tkaDailyRecentIds"), currentSubject, soal);
   tulisPenyimpanan("tkaDailyRecentIds", JSON.stringify(riwayat));
 }
 

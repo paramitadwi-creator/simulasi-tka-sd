@@ -1,6 +1,6 @@
 name: Validasi Simulasi TKA SD
 
-# Menjalankan empat validator bank soal & aset serta dua uji laporan orang tua pada
+# Menjalankan empat validator bank soal & aset, dua uji laporan orang tua, dan uji Kuis Harian pada
 # setiap push ke branch fitur dan setiap Pull Request menuju main. Semuanya hanya memakai
 # modul bawaan Node.js (fs, path, vm, crypto, assert), jadi tidak ada dependency yang perlu dipasang.
 on:
@@ -54,3 +54,7 @@ jobs:
 
       - name: Uji profil laporan orang tua
         run: node alat/uji-profil-laporan.js
+
+      # Uji algoritma Kuis Harian (js/kuis-harian.js): 3/6/6, pemerataan kompetensi, PG/PGK, riwayat
+      - name: Uji Kuis Harian
+        run: node alat/uji-kuis-harian.js
