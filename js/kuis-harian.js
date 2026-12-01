@@ -6,16 +6,23 @@
 // Tidak membaca/menulis localStorage dan tidak menyentuh DOM; acak memakai rng
 // yang diinjeksi (default Math.random) agar hasil tes bisa deterministik.
 //
-// Aturan pemilihan (keputusan audit L-3, varian C):
+// Aturan pemilihan (keputusan audit L-3 varian C, diperbaiki N-1 opsi 1):
 //  1. Tepat 15 soal: 3 mudah, 6 sedang, 6 sulit; tanpa ID ganda.
-//  2. Bentuk soal: sepertiga PGK (60% pilih-banyak, 40% kategori), dihitung dari
-//     stok yang belum pernah dipakai agar PGK pindah tingkat bila stoknya habis.
-//  3. Kompetensi: kuota per elemen kisi-kisi sebanding jumlah indikatornya
-//     (bukan banyaknya stok). Kuota boleh terlampaui 1 soal demi soal yang
-//     belum pernah dipakai; indikator diusahakan tidak berulang dalam satu sesi.
-//  4. Urutan prioritas tiap slot: dalam toleransi kuota elemen → belum pernah
-//     dipakai → bentuk sesuai slot → elemen masih kurang → indikator baru →
-//     jenis PGK masih kurang → acak. Soal tanpa indikator hanya cadangan.
+//  2. Bentuk soal: sepertiga PGK (5 = 3 pilih-banyak + 2 kategori). Sebaran PGK
+//     per tingkat diambil dari stok yang belum pernah dipakai bila stok itu masih
+//     cukup untuk 5 PGK; bila tidak, dari seluruh stok (PGK lama dipakai ulang
+//     sehingga PGK tetap terwakili).
+//  3. Kompetensi: kuota per elemen kisi-kisi sebanding jumlah indikatornya;
+//     kuota boleh terlampaui 1 soal. Satu indikator paling banyak
+//     MAKS_PER_INDIKATOR soal per sesi.
+//  4. Urutan prioritas tiap slot (tingkat selalu tepat):
+//       bentuk sesuai slot → elemen dalam toleransi → indikator di bawah batas →
+//       belum pernah dipakai → elemen masih kurang → indikator baru →
+//       jenis PGK masih kurang → acak.
+//     Fallback terdokumentasi (hanya bila tidak ada kandidat yang lebih baik):
+//     bentuk lain di tingkat yang sama → elemen melewati toleransi → indikator
+//     melewati batas → soal yang pernah dipakai. Soal tanpa indikator selalu
+//     menjadi cadangan terakhir pada urutan elemen.
 // =====================================================================
 (function (akar) {
   "use strict";
@@ -26,6 +33,7 @@
   const PORSI_PGK = 1 / 3;
   const PORSI_PGK_PILIH_BANYAK = 0.6;
   const TOLERANSI_ELEMEN = 1;
+  const MAKS_PER_INDIKATOR = 2;
 
   const bentuk = (q) => (q.type === "pg" ? "PG" : "PGK");
 
@@ -142,7 +150,12 @@
 
     const segar = valid.filter((q) => info.get(q.id).segar);
     const cukupSegar = URUTAN.every((t) => segar.filter((q) => q.difficulty === t).length >= KOMPOSISI[t]);
-    const target = targetBentuk(cukupSegar ? segar : valid, KOMPOSISI);
+    // Sebaran PGK dari stok segar hanya bila stok segar masih memenuhi jumlah PGK yang
+    // bisa dicapai seluruh stok; bila tidak, pakai seluruh stok agar PGK tetap terwakili.
+    const jumlahPGK = (t) => URUTAN.reduce((a, k) => a + t.sel[k + "|PGK"], 0);
+    const targetSemua = targetBentuk(valid, KOMPOSISI);
+    const targetSegar = cukupSegar ? targetBentuk(segar, KOMPOSISI) : null;
+    const target = targetSegar && jumlahPGK(targetSegar) >= jumlahPGK(targetSemua) ? targetSegar : targetSemua;
 
     // Slot: sel dengan stok segar paling sedikit per slot diisi lebih dulu
     const urutanSel = Object.keys(target.sel)
@@ -157,19 +170,21 @@
     const terpilih = [];
     const idTerpilih = new Set();
     const perElemen = {};
-    const indikatorTerpakai = new Set();
+    const perIndikator = {};
     const perJenis = { pgk: 0, pgk_kategori: 0 };
 
     const kunci = (q, bentukSlot) => {
       const m = info.get(q.id);
       const isi = perElemen[m.e] || 0;
       const adaKuota = kuota && m.e >= 0;
+      const isiIndikator = m.n == null ? 0 : perIndikator[m.n] || 0;
       return [
-        kuota ? (adaKuota ? (isi < kuota[m.e] + TOLERANSI_ELEMEN ? 1 : 0) : -1) : 0,
-        m.segar ? 1 : 0,
         m.bentuk === bentukSlot ? 1 : 0,
+        kuota ? (adaKuota ? (isi < kuota[m.e] + TOLERANSI_ELEMEN ? 1 : 0) : -1) : 0,
+        isiIndikator < MAKS_PER_INDIKATOR ? 1 : 0,
+        m.segar ? 1 : 0,
         kuota ? (adaKuota ? (isi < kuota[m.e] ? 1 : 0) : -1) : 0,
-        m.n != null && !indikatorTerpakai.has(m.n) ? 1 : 0,
+        m.n != null && isiIndikator === 0 ? 1 : 0,
         m.bentuk === "PGK" && (target.jenisPGK[q.type] || 0) > (perJenis[q.type] || 0) ? 1 : 0
       ];
     };
@@ -191,7 +206,7 @@
         terpilih.push(q);
         idTerpilih.add(q.id);
         if (m.e >= 0) perElemen[m.e] = (perElemen[m.e] || 0) + 1;
-        if (m.n != null) indikatorTerpakai.add(m.n);
+        if (m.n != null) perIndikator[m.n] = (perIndikator[m.n] || 0) + 1;
         if (m.bentuk === "PGK" && Object.prototype.hasOwnProperty.call(perJenis, q.type)) perJenis[q.type]++;
       }
     }
@@ -200,7 +215,7 @@
   }
 
   const api = Object.freeze({
-    URUTAN, KOMPOSISI, JUMLAH, PORSI_PGK, PORSI_PGK_PILIH_BANYAK, TOLERANSI_ELEMEN,
+    URUTAN, KOMPOSISI, JUMLAH, PORSI_PGK, PORSI_PGK_PILIH_BANYAK, TOLERANSI_ELEMEN, MAKS_PER_INDIKATOR,
     acak, targetBentuk, kuotaElemen, bacaRiwayat, catatRiwayat, pilihSoal
   });
 

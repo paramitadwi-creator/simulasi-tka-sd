@@ -147,10 +147,10 @@ uji("Separuh bank sudah dipakai: 500 sesi tidak memilih soal lama sama sekali", 
   }
 });
 
-uji("Sesi berurutan (riwayat disimpan & dimuat ulang lewat JSON): tidak berulang sebelum batas varian C", () => {
-  // Sesi pertama yang boleh berisi soal lama: minimum terukur dari 300 rangkaian (varian C menukar
-  // sebagian panjang siklus dengan pemerataan elemen; sebelumnya 22/19/13).
-  const BATAS = { matematika: 21, bahasa: 11, ipas: 9 };
+uji("Sesi berurutan (riwayat disimpan & dimuat ulang lewat JSON): tidak berulang sebelum batas terukur", () => {
+  // Sesi pertama yang boleh berisi soal lama: minimum terukur dari 300 rangkaian. PGK lama dan
+  // batas per indikator (N-1 opsi 1) memperpendek siklus; median Mat/BI/IPAS = 16/10/9 sesi.
+  const BATAS = { matematika: 12, bahasa: 7, ipas: 7 };
   for (const mapel of Object.keys(POOL)) {
     for (let k = 0; k < 20; k++) {
       const r = rngBenih(9000 + k);
@@ -170,19 +170,44 @@ uji("Sesi berurutan (riwayat disimpan & dimuat ulang lewat JSON): tidak berulang
 });
 
 // ---------- 4. Stok soal unik habis & stok kurang ----------
-uji("Semua soal sudah pernah dipakai: tetap 15 soal 3/6/6, tanpa ID ganda, PGK 5 (≥99% sesi, minimal 4)", () => {
+uji("Semua soal sudah pernah dipakai: tetap 15 soal 3/6/6, tanpa ID ganda, PGK 5", () => {
   for (const mapel of Object.keys(POOL)) {
     const semua = POOL[mapel].map((q) => q.id);
-    let pgk5 = 0;
     for (let i = 0; i < SESI; i++) {
       const hasil = KH.pilihSoal(POOL[mapel], opsi(mapel, rngBenih(7000 + i), semua));
       periksaSesi(hasil, mapel);
-      const pgk = hasil.soal.filter((q) => q.type !== "pg").length;
-      assert.ok(pgk >= 4 && pgk <= 5, `${mapel}: PGK ${pgk}`);
-      if (pgk === 5) pgk5++;
+      assert.strictEqual(hasil.soal.filter((q) => q.type !== "pg").length, 5, `${mapel} sesi ${i}: PGK`);
     }
-    // Toleransi elemen didahulukan dari bentuk soal (rancangan varian C), jadi PGK sesekali 4
-    assert.ok(pgk5 / SESI >= 0.99, `${mapel}: PGK 5 hanya ${pgk5}/${SESI}`);
+  }
+});
+
+// ---------- 4b. Beberapa siklus pemakaian (N-1): awal, pertengahan, dan akhir siklus ----------
+uji("40 rangkaian × 75 sesi per mapel (±3–5 siklus): setiap sesi 3/6/6, ID unik, PGK 5, ≤2 soal/indikator, elemen ≤ kuota+1", () => {
+  for (const mapel of Object.keys(POOL)) {
+    const pool = POOL[mapel];
+    const nEl = kisi[mapel].elemen.length;
+    let lama = 0;
+    for (let k = 0; k < 40; k++) {
+      const r = rngBenih(500000 + k);
+      let tersimpan = null;
+      for (let sesi = 1; sesi <= 75; sesi++) {
+        const dipakai = KH.bacaRiwayat(JSON.parse(JSON.stringify(tersimpan)), mapel);
+        const hasil = KH.pilihSoal(pool, opsi(mapel, r, dipakai));
+        const label = `${mapel} rangkaian ${k} sesi ${sesi}`;
+        periksaSesi(hasil, label);
+        const s = hasil.soal;
+        assert.strictEqual(s.filter((q) => q.type !== "pg").length, 5, label + ": PGK harus 5");
+        const perInd = hitung(s.filter((q) => indikatorSoal(q)), indikatorSoal);
+        assert.ok(Math.max(...Object.values(perInd)) <= KH.MAKS_PER_INDIKATOR, label + ": indikator mendominasi");
+        const el = Array(nEl).fill(0);
+        s.forEach((q) => { const e = elemenSoal(mapel, q); if (e >= 0) el[e]++; });
+        el.forEach((v, e) => assert.ok(v <= hasil.kuota[e] + KH.TOLERANSI_ELEMEN, `${label}: elemen ${e} = ${v}`));
+        const dipakaiSet = new Set(dipakai);
+        lama += s.filter((q) => dipakaiSet.has(q.id)).length;
+        tersimpan = KH.catatRiwayat(tersimpan, mapel, s);
+      }
+    }
+    assert.ok(lama > 0, `${mapel}: simulasi harus melewati batas stok baru`);
   }
 });
 
