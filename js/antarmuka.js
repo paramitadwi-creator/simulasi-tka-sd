@@ -83,8 +83,9 @@
     const tombolBatal = document.getElementById("cancelSetup");
     let pemicu = null;
 
-    // Catat tombol mapel yang membuka modal (dipakai untuk mengembalikan fokus)
-    document.querySelectorAll(".subject-button").forEach((tombol) => {
+    // Catat tombol yang memulai sesi (tombol mapel atau tombol Kuis Harian) agar fokus kembali
+    // ke sana setelah keluar/selesai; returnHome() menutup modal sehingga pengamat di bawah berjalan.
+    document.querySelectorAll(".subject-button, [data-daily-subject]").forEach((tombol) => {
       tombol.addEventListener("click", () => { pemicu = tombol; });
     });
 
