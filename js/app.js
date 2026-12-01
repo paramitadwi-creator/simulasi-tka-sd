@@ -1088,7 +1088,7 @@ secondsLeft = mode === "daily" ? 0 : durasiSesi(mode, currentSubject);
   quizShell.hidden = false; resultShell.hidden = true;
   $("quizSubjectTitle").textContent = namaMapel[currentSubject];
  $("quizModeLabel").textContent =
-    mode === "daily" ? "Kuis Harian · 15 soal · 3 mudah, 6 sedang, 6 sulit" :
+    mode === "daily" ? "Kuis Harian · 3 mudah, 6 sedang, 6 sulit" :
     mode === "practice" ? "Mode latihan" :
     mode === "adaptive" ? "Latihan adaptif · fokus pada kelemahanmu" :
     "Mode simulasi · pembahasan setelah selesai";
