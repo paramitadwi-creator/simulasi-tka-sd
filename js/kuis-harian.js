@@ -154,8 +154,37 @@
     // bisa dicapai seluruh stok; bila tidak, pakai seluruh stok agar PGK tetap terwakili.
     const jumlahPGK = (t) => URUTAN.reduce((a, k) => a + t.sel[k + "|PGK"], 0);
     const targetSemua = targetBentuk(valid, KOMPOSISI);
-    const targetSegar = cukupSegar ? targetBentuk(segar, KOMPOSISI) : null;
-    const target = targetSegar && jumlahPGK(targetSegar) >= jumlahPGK(targetSemua) ? targetSegar : targetSemua;
+    // Alokasikan slot PGK dari stok segar terlebih dahulu, tanpa mensyaratkan
+    // stok segar PG/total per tingkat masih memenuhi seluruh kuota 3/6/6.
+    // Jika PGK segar kurang dari lima, isi kekurangannya dari stok lama yang
+    // tersedia; pilih tingkat dengan stok PGK lama terbanyak agar tidak
+    // mengunci satu slot PGK mudah setiap sesi.
+    const targetSegar = targetBentuk(segar, KOMPOSISI);
+    const target = {
+      sel: { ...targetSegar.sel },
+      jenisPGK: { pgk: 0, pgk_kategori: 0 }
+    };
+    let sisaPGK = Math.max(0, jumlahPGK(targetSemua) - jumlahPGK(target));
+    const stokPGKLama = (t) => valid.filter((q) =>
+      q.difficulty === t && info.get(q.id).bentuk === "PGK" && !info.get(q.id).segar
+    ).length;
+    const tingkatCadangan = URUTAN.slice().sort((a, b) =>
+      stokPGKLama(b) - stokPGKLama(a) ||
+      (targetSemua.sel[b + "|PGK"] - target.sel[b + "|PGK"]) -
+      (targetSemua.sel[a + "|PGK"] - target.sel[a + "|PGK"]) ||
+      URUTAN.indexOf(b) - URUTAN.indexOf(a)
+    );
+    for (const t of tingkatCadangan) {
+      const kapasitas = KOMPOSISI[t] - target.sel[t + "|PGK"];
+      const tambah = Math.min(sisaPGK, kapasitas, stokPGKLama(t));
+      target.sel[t + "|PGK"] += tambah;
+      target.sel[t + "|PG"] -= tambah;
+      sisaPGK -= tambah;
+      if (!sisaPGK) break;
+    }
+    const totalPGKTarget = jumlahPGK(target);
+    const pilihBanyak = Math.round(totalPGKTarget * PORSI_PGK_PILIH_BANYAK);
+    target.jenisPGK = { pgk: pilihBanyak, pgk_kategori: totalPGKTarget - pilihBanyak };
 
     // Slot: sel dengan stok segar paling sedikit per slot diisi lebih dulu
     const urutanSel = Object.keys(target.sel)
@@ -180,9 +209,12 @@
       const isiIndikator = m.n == null ? 0 : perIndikator[m.n] || 0;
       return [
         m.bentuk === bentukSlot ? 1 : 0,
-        kuota ? (adaKuota ? (isi < kuota[m.e] + TOLERANSI_ELEMEN ? 1 : 0) : -1) : 0,
-        isiIndikator < MAKS_PER_INDIKATOR ? 1 : 0,
+        // Setelah bentuk cocok, prioritaskan soal yang belum pernah dipakai.
+        // Pemerataan elemen/indikator tidak boleh membuat soal lama menang
+        // atas soal baru, termasuk soal yang belum memiliki indikator.
         m.segar ? 1 : 0,
+        kuota ? (adaKuota ? (isi < kuota[m.e] + TOLERANSI_ELEMEN ? 1 : 0) : 0) : 0,
+        isiIndikator < MAKS_PER_INDIKATOR ? 1 : 0,
         kuota ? (adaKuota ? (isi < kuota[m.e] ? 1 : 0) : -1) : 0,
         m.n != null && isiIndikator === 0 ? 1 : 0,
         m.bentuk === "PGK" && (target.jenisPGK[q.type] || 0) > (perJenis[q.type] || 0) ? 1 : 0
