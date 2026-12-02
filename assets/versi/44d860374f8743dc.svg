@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 300" width="360" height="300" font-family="Arial, sans-serif">
+<rect width="360" height="300" fill="#fff"/>
+<line x1="62" y1="240" x2="346" y2="240" stroke="#ddd" stroke-width="1"/>
+<line x1="62" y1="221.33333333333334" x2="346" y2="221.33333333333334" stroke="#ddd" stroke-width="1"/>
+<line x1="62" y1="202.66666666666669" x2="346" y2="202.66666666666669" stroke="#ddd" stroke-width="1"/>
+<text x="56" y="207.66666666666669" text-anchor="end" font-size="13" font-weight="bold" fill="#111">1.000</text>
+<line x1="62" y1="184" x2="346" y2="184" stroke="#ddd" stroke-width="1"/>
+<line x1="62" y1="165.33333333333334" x2="346" y2="165.33333333333334" stroke="#ddd" stroke-width="1"/>
+<text x="56" y="170.33333333333334" text-anchor="end" font-size="13" font-weight="bold" fill="#111">2.000</text>
+<line x1="62" y1="146.66666666666666" x2="346" y2="146.66666666666666" stroke="#ddd" stroke-width="1"/>
+<line x1="62" y1="128" x2="346" y2="128" stroke="#ddd" stroke-width="1"/>
+<text x="56" y="133" text-anchor="end" font-size="13" font-weight="bold" fill="#111">3.000</text>
+<line x1="62" y1="109.33333333333331" x2="346" y2="109.33333333333331" stroke="#ddd" stroke-width="1"/>
+<line x1="62" y1="90.66666666666669" x2="346" y2="90.66666666666669" stroke="#ddd" stroke-width="1"/>
+<text x="56" y="95.66666666666669" text-anchor="end" font-size="13" font-weight="bold" fill="#111">4.000</text>
+<line x1="62" y1="72" x2="346" y2="72" stroke="#ddd" stroke-width="1"/>
+<line x1="62" y1="53.333333333333314" x2="346" y2="53.333333333333314" stroke="#ddd" stroke-width="1"/>
+<text x="56" y="58.333333333333314" text-anchor="end" font-size="13" font-weight="bold" fill="#111">5.000</text>
+<line x1="62" y1="34.666666666666686" x2="346" y2="34.666666666666686" stroke="#ddd" stroke-width="1"/>
+<line x1="62" y1="16" x2="346" y2="16" stroke="#ddd" stroke-width="1"/>
+<text x="56" y="21" text-anchor="end" font-size="13" font-weight="bold" fill="#111">6.000</text>
+<line x1="91.58333333333334" y1="16" x2="91.58333333333334" y2="240" stroke="#ddd"/>
+<text x="91.58333333333334" y="258" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#111">Jan</text>
+<line x1="121.16666666666667" y1="16" x2="121.16666666666667" y2="240" stroke="#ddd"/>
+<text x="121.16666666666667" y="258" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#111">Feb</text>
+<line x1="150.75" y1="16" x2="150.75" y2="240" stroke="#ddd"/>
+<text x="150.75" y="258" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#111">Mar</text>
+<line x1="180.33333333333334" y1="16" x2="180.33333333333334" y2="240" stroke="#ddd"/>
+<text x="180.33333333333334" y="258" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#111">Apr</text>
+<line x1="209.91666666666669" y1="16" x2="209.91666666666669" y2="240" stroke="#ddd"/>
+<text x="209.91666666666669" y="258" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#111">Mei</text>
+<line x1="239.5" y1="16" x2="239.5" y2="240" stroke="#ddd"/>
+<text x="239.5" y="258" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#111">Jun</text>
+<line x1="269.08333333333337" y1="16" x2="269.08333333333337" y2="240" stroke="#ddd"/>
+<text x="269.08333333333337" y="258" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#111">Jul</text>
+<line x1="298.6666666666667" y1="16" x2="298.6666666666667" y2="240" stroke="#ddd"/>
+<text x="298.6666666666667" y="258" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#111">Ags</text>
+<line x1="328.25" y1="16" x2="328.25" y2="240" stroke="#ddd"/>
+<text x="328.25" y="258" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#111">Sep</text>
+<line x1="62" y1="240" x2="346" y2="240" stroke="#111" stroke-width="2"/>
+<line x1="62" y1="240" x2="62" y2="16" stroke="#111" stroke-width="2"/>
+<line x1="62" y1="184" x2="343.0416666666667" y2="95.33333333333331" stroke="#e11d2a" stroke-width="5" stroke-linecap="round"/>
+<circle cx="62" cy="184" r="7" fill="#e11d2a"/><circle cx="62" cy="184" r="3" fill="#29a8e0"/>
+<circle cx="121.16666666666667" cy="165.33333333333334" r="7" fill="#e11d2a"/><circle cx="121.16666666666667" cy="165.33333333333334" r="3" fill="#29a8e0"/>
+<circle cx="180.33333333333334" cy="146.66666666666666" r="7" fill="#e11d2a"/><circle cx="180.33333333333334" cy="146.66666666666666" r="3" fill="#29a8e0"/>
+<circle cx="239.5" cy="128" r="7" fill="#e11d2a"/><circle cx="239.5" cy="128" r="3" fill="#29a8e0"/>
+<circle cx="298.6666666666667" cy="109.33333333333331" r="7" fill="#e11d2a"/><circle cx="298.6666666666667" cy="109.33333333333331" r="3" fill="#29a8e0"/>
+<text x="204" y="288" text-anchor="middle" font-size="15" font-weight="bold" fill="#111">bulan</text>
+<text transform="translate(16 128) rotate(-90)" text-anchor="middle" font-size="14" font-weight="bold" fill="#111">jumlah produksi (buah)</text>
+</svg>
