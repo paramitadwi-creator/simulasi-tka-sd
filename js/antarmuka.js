@@ -83,8 +83,9 @@
     const tombolBatal = document.getElementById("cancelSetup");
     let pemicu = null;
 
-    // Catat tombol mapel yang membuka modal (dipakai untuk mengembalikan fokus)
-    document.querySelectorAll(".subject-button").forEach((tombol) => {
+    // Catat tombol yang memulai sesi (tombol mapel atau tombol Kuis Harian) agar fokus kembali
+    // ke sana setelah keluar/selesai; returnHome() menutup modal sehingga pengamat di bawah berjalan.
+    document.querySelectorAll(".subject-button, [data-daily-subject]").forEach((tombol) => {
       tombol.addEventListener("click", () => { pemicu = tombol; });
     });
 
@@ -368,7 +369,7 @@
       else pesan = "Semua soal sudah dijawab. Setelah dikumpulkan, jawaban tidak bisa diubah lagi.";
 
       return tanya({
-        judul: latihan ? "Akhiri latihan?" : "Selesaikan simulasi?",
+        judul: latihan ? "Akhiri latihan?" : mode === "daily" ? "Selesaikan kuis?" : "Selesaikan simulasi?",
         pesan,
         detail: wadah,
         ok: adaMasalah ? "Tetap selesaikan" : "Ya, kumpulkan",

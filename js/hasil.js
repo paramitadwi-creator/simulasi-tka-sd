@@ -5,7 +5,7 @@
 (function () {
   const $ = (id) => document.getElementById(id);
   const huruf = (n) => String.fromCharCode(65 + n);
-  const NAMA_MODE = { practice: "Latihan", exam: "Simulasi Ujian", adaptive: "Latihan Adaptif" };
+  const NAMA_MODE = { practice: "Latihan", exam: "Simulasi Ujian", adaptive: "Latihan Adaptif", daily: "Kuis Harian" };
   const NAMA_TIPE = { pg: "Pilihan Ganda", pgk: "Pilihan Ganda Kompleks", pgk_kategori: "Pilihan Ganda Kategori" };
   const LABEL_KESULITAN = { mudah: "Mudah", sedang: "Sedang", sulit: "Sulit" };
   const FILTER = [
@@ -60,7 +60,7 @@
     $("resultTag").textContent = (data.dariRiwayat ? "Riwayat " : "Hasil ") + NAMA_MODE[data.mode].toLowerCase();
     $("resultTitle").textContent = data.dariRiwayat
       ? "Hasil " + NAMA_MODE[data.mode]
-      : data.mode === "exam" ? "Simulasi selesai!" : "Latihan selesai!";
+      : data.mode === "daily" ? "Kuis harian selesai!" : data.mode === "exam" ? "Simulasi selesai!" : "Latihan selesai!";
     const waktu = new Date(data.tanggal);
     $("resultMeta").textContent = [data.namaMapel, NAMA_MODE[data.mode], isNaN(waktu) ? "" : waktu.toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })]
       .filter(Boolean).join(" · ");

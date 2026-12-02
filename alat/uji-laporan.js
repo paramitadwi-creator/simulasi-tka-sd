@@ -150,7 +150,7 @@ uji("Rekap terpisah untuk 3 mapel; 5 entri rusak dilewati", () => {
 
 uji("Matematika: 3 sesi (06.30, 14.00, 23.59 WIB), sesi 00.01 WIB besok tidak ikut", () => {
   assert.strictEqual(mat.jumlahSesi, 3);
-  assert.deepStrictEqual(mat.perMode, { practice: 1, exam: 1, adaptive: 1 });
+  assert.deepStrictEqual(mat.perMode, { practice: 1, exam: 1, adaptive: 1, daily: 0 });
   assert.deepStrictEqual(mat.sesi.map((s) => s.jam), ["06:30", "14:00", "23:59"]);
   assert.strictEqual(mat.totalSoal, 75);
   assert.strictEqual(mat.soalDikerjakan, 69);
@@ -526,6 +526,35 @@ uji("A3: cadangan Node (tanpa kisi) setara dengan kisiKisiTKA.statusPenguasaan",
   assert.deepStrictEqual(tanpaKisi.kompetensi.map((k) => k.status), ["belum-cukup", "berkembang"]);
   // API lama berbasis persen tetap ada
   assert.strictEqual(L.statusPenguasaan(75), "dikuasai");
+});
+
+// ---------- Kuis Harian (mode "daily") di laporan orang tua ----------
+uji("Kuis Harian: 2 sesi Kuis Harian + 1 Latihan -> total 3, rincian 1 Latihan & 2 Kuis Harian", () => {
+  const riwayat = [
+    sesi("2026-11-30T01:00:00.000Z", "matematika", "daily", 15, 15, 15, [[17, 2, 3]]),
+    sesi("2026-11-30T02:00:00.000Z", "matematika", "daily", 15, 10, 5, [[17, 1, 3]]),
+    sesi("2026-11-30T03:00:00.000Z", "matematika", "practice", 15, 15, 9, [[22, 1, 2]])
+  ];
+  const r = L.rekapMapel(riwayat, { tanggal: "2026-11-30", mapel: "matematika", kisi, potongJam: false });
+  assert.strictEqual(r.jumlahSesi, 3);
+  assert.deepStrictEqual(r.perMode, { practice: 1, exam: 0, adaptive: 0, daily: 2 });
+  assert.deepStrictEqual(r.sesi.map((s) => [s.mode, s.namaMode]), [["daily", "Kuis Harian"], ["daily", "Kuis Harian"], ["practice", "Latihan"]]);
+  assert.strictEqual(r.totalSoal, 45);
+  assert.strictEqual(r.soalDikerjakan, 40);
+  assert.strictEqual(r.jawabanBenar, 29);
+  const teks = L.susunTeks(r, { namaAnak: "Aisyah", status: "final" });
+  assert.ok(teks.includes("• Sesi: 3 (1 Latihan, 2 Kuis Harian)"), teks);
+  assert.ok(!teks.includes("Lainnya") && !teks.includes("undefined"));
+});
+
+uji("Kuis Harian saja: rincian menyebut Kuis Harian; mode tak dikenal tetap 'Lainnya'", () => {
+  const r = L.rekapMapel([sesi("2026-11-30T01:00:00.000Z", "ipas", "daily", 15, 15, 12, [[15, 2, 2]])], { tanggal: "2026-11-30", mapel: "ipas", kisi, potongJam: false });
+  assert.ok(L.susunTeks(r, {}).includes("• Sesi: 1 (1 Kuis Harian)"));
+  const lain = L.rekapMapel([sesi("2026-11-30T01:00:00.000Z", "ipas", "mode-baru", 15, 15, 12, [[15, 2, 2]])], { tanggal: "2026-11-30", mapel: "ipas", kisi, potongJam: false });
+  assert.strictEqual(lain.jumlahSesi, 1);
+  assert.strictEqual(lain.sesi[0].namaMode, "Lainnya");
+  assert.deepStrictEqual(lain.perMode, { practice: 0, exam: 0, adaptive: 0, daily: 0 });
+  assert.ok(L.susunTeks(lain, {}).includes("• Sesi: 1\n"));
 });
 
 console.log(`\n✓ ${lolos} uji lolos.`);

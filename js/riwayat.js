@@ -360,6 +360,7 @@
     semuaKunci().forEach((k) => { if (k !== K_SKEMA) hapusKunci(k); });
     hapusKunci("tkaSessionHistory");
     hapusKunci("tkaSkillProgress");
+    hapusKunci("tkaDailyRecentIds"); // reset variasi Kuis Harian saat seluruh riwayat dihapus
     kabari();
     return true;
   }

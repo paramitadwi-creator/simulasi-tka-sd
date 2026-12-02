@@ -21,7 +21,7 @@
   const ZONA = "Asia/Jakarta";
   const MAPEL = ["matematika", "bahasa", "ipas"];
   const NAMA_MAPEL = { matematika: "Matematika", bahasa: "Bahasa Indonesia", ipas: "IPAS" };
-  const NAMA_MODE = { practice: "Latihan", exam: "Simulasi Ujian", adaptive: "Latihan Adaptif" };
+  const NAMA_MODE = { practice: "Latihan", exam: "Simulasi Ujian", adaptive: "Latihan Adaptif", daily: "Kuis Harian" };
   const BATAS = { dikuasai: 75, berkembang: 50 };
   const JAM_LAPORAN = 20; // laporan dianggap final pukul 20.00 WIB
 
@@ -168,7 +168,7 @@
     if (!hariIni.length) {
       return {
         ...dasar,
-        jumlahSesi: 0, perMode: { practice: 0, exam: 0, adaptive: 0 },
+        jumlahSesi: 0, perMode: { practice: 0, exam: 0, adaptive: 0, daily: 0 },
         totalSoal: 0, soalDikerjakan: 0, jawabanBenar: 0, rataRataNilai: null, ketepatan: null,
         sesi: [], kompetensi: [], dikuasai: [], berkembang: [], perluPenguatan: [], belumCukup: [],
         perkembangan: { naik: [], turun: [], tetap: [], baru: [], kurangData: [] },
@@ -178,7 +178,7 @@
     }
 
     // Angka harian
-    const perMode = { practice: 0, exam: 0, adaptive: 0 };
+    const perMode = { practice: 0, exam: 0, adaptive: 0, daily: 0 };
     hariIni.forEach((s) => { if (perMode[s.mode] !== undefined) perMode[s.mode]++; });
     const jumlah = (k) => hariIni.reduce((t, s) => t + s[k], 0);
     const totalSoal = jumlah("totalSoal"), soalDikerjakan = jumlah("terjawab"), jawabanBenar = jumlah("benar");

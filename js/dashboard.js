@@ -243,7 +243,7 @@ document.addEventListener("DOMContentLoaded", function () {
             const daftarRiwayat = document.createElement("ul");
             daftarRiwayat.className = "riwayat-list";
 
-            const namaMode = { practice: "Latihan", exam: "Simulasi Ujian", adaptive: "Latihan Adaptif" };
+            const namaMode = { practice: "Latihan", exam: "Simulasi Ujian", adaptive: "Latihan Adaptif", daily: "Kuis Harian" };
             const R = window.Riwayat;
 
             const BATAS_AWAL = 10;

@@ -1,7 +1,7 @@
 // DIBUAT OTOMATIS oleh alat/versi-aset.js — jangan diedit manual.
 // Peta jalur gambar sumber (dipakai bank soal) -> versi tetap berbasis hash di assets/versi/.
 window.ASET_MANIFEST = {
- "dibuat": "2026-11-21T14:53:43.634Z",
+ "dibuat": "2026-12-02T14:41:09.393Z",
  "catatan": "Dibuat otomatis oleh alat/versi-aset.js. Jangan diedit manual.",
  "berkas": {
   "assets/images/ipas/diagram-mata.png": {
@@ -703,6 +703,106 @@ window.ASET_MANIFEST = {
   "assets/images/tambahan/tumpukan-kubus-nadia.svg": {
    "src": "assets/versi/7e9be3f20dfbfe16.svg",
    "hash": "7e9be3f20dfbfe16"
+  },
+  "assets/images/tryout/ipas56-diagram-lingkungan.png": {
+   "src": "assets/versi/8e495856e71c72ec.png",
+   "hash": "8e495856e71c72ec"
+  },
+  "assets/images/tryout/ipas58-hewan.jpg": {
+   "src": "assets/versi/1564a9bcb6d207d9.jpg",
+   "hash": "1564a9bcb6d207d9"
+  },
+  "assets/images/tryout/ipas60-otot-kaki.jpg": {
+   "src": "assets/versi/347a346e057cfab5.jpg",
+   "hash": "347a346e057cfab5"
+  },
+  "assets/images/tryout/ipas62-memancing.jpg": {
+   "src": "assets/versi/f1cdc6b593c64818.jpg",
+   "hash": "f1cdc6b593c64818"
+  },
+  "assets/images/tryout/ipas63-serangga.jpg": {
+   "src": "assets/versi/de45b482c868fb9b.jpg",
+   "hash": "de45b482c868fb9b"
+  },
+  "assets/images/tryout/ipas64-pencernaan.jpg": {
+   "src": "assets/versi/bc0982a4963b17ee.jpg",
+   "hash": "bc0982a4963b17ee"
+  },
+  "assets/images/tryout/ipas67-pemuaian.jpg": {
+   "src": "assets/versi/60798a17e2d376fa.jpg",
+   "hash": "60798a17e2d376fa"
+  },
+  "assets/images/tryout/ipas70-percobaan-kalor.png": {
+   "src": "assets/versi/bc37bf1fa25ed1cf.png",
+   "hash": "bc37bf1fa25ed1cf"
+  },
+  "assets/images/tryout/ipas71-bayangan.png": {
+   "src": "assets/versi/caea91b76a9123d4.png",
+   "hash": "caea91b76a9123d4"
+  },
+  "assets/images/tryout/ipas72-rangkaian.jpg": {
+   "src": "assets/versi/57b0e9ffe4ac9755.jpg",
+   "hash": "57b0e9ffe4ac9755"
+  },
+  "assets/images/tryout/ipas73-gelas.png": {
+   "src": "assets/versi/a08487b933a795f2.png",
+   "hash": "a08487b933a795f2"
+  },
+  "assets/images/tryout/ipas75-gerhana.jpg": {
+   "src": "assets/versi/f0d2bf3681a90a90.jpg",
+   "hash": "f0d2bf3681a90a90"
+  },
+  "assets/images/tryout/mt26-mozaik.png": {
+   "src": "assets/versi/0af08491f8d9e916.png",
+   "hash": "0af08491f8d9e916"
+  },
+  "assets/images/tryout/mt29-toko-sahabat.jpg": {
+   "src": "assets/versi/db315d73183f52c5.jpg",
+   "hash": "db315d73183f52c5"
+  },
+  "assets/images/tryout/mt33-jaring-dadu.png": {
+   "src": "assets/versi/ee0ead2f2660bbce.png",
+   "hash": "ee0ead2f2660bbce"
+  },
+  "assets/images/tryout/mt35-peta-diy.jpg": {
+   "src": "assets/versi/80c052cc3dd2e6d8.jpg",
+   "hash": "80c052cc3dd2e6d8"
+  },
+  "assets/images/tryout/mt36-tongkat.png": {
+   "src": "assets/versi/a1ab999daa775fdb.png",
+   "hash": "a1ab999daa775fdb"
+  },
+  "assets/images/tryout/mt38-trapesium.png": {
+   "src": "assets/versi/fd81b994fd5ffeb7.png",
+   "hash": "fd81b994fd5ffeb7"
+  },
+  "assets/images/tryout/mt40-lapangan-futsal.png": {
+   "src": "assets/versi/b0472837deca0c0e.png",
+   "hash": "b0472837deca0c0e"
+  },
+  "assets/images/tryout/mt41-tiga-lingkaran.png": {
+   "src": "assets/versi/7838b7620e3703ac.png",
+   "hash": "7838b7620e3703ac"
+  },
+  "assets/images/tryout/mt42-taplak.jpg": {
+   "src": "assets/versi/9118e890349e4638.jpg",
+   "hash": "9118e890349e4638"
+  },
+  "assets/images/tryout/mt43-meja-segienam.png": {
+   "src": "assets/versi/1f2bb42ca54d4559.png",
+   "hash": "1f2bb42ca54d4559"
+  },
+  "assets/images/tryout/mt44-kardus.png": {
+   "src": "assets/versi/de5a167f1d3838af.png",
+   "hash": "de5a167f1d3838af"
+  },
+  "assets/images/tryout/mt48-grafik-produksi.svg": {
+   "src": "assets/versi/44d860374f8743dc.svg",
+   "hash": "44d860374f8743dc"
+  },
+  "assets/images/tryout/mt49-diagram-nilai.svg": {
+   "src": "assets/versi/271c67c70732c881.svg",
+   "hash": "271c67c70732c881"
   }
  }
 };

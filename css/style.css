@@ -2159,3 +2159,23 @@ footer small { font-size: var(--text-sm); color: var(--color-on-dark-2); }
 @media (max-width: 399.98px) {
   .laporan-pengingat .btn { width: 100%; justify-content: center; }
 }
+
+
+/* Kuis Harian TKA */
+.daily-section { padding: clamp(2.5rem, 6vw, 5rem) var(--gutter); background: var(--color-primary-tint); }
+.daily-inner { width: min(100%, var(--content-max)); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, .9fr); gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+.daily-copy h2 { margin: .55rem 0 .75rem; font-size: clamp(1.8rem, 4vw, 2.5rem); }
+.daily-copy p { max-width: 560px; color: var(--color-ink-2); line-height: var(--leading-relaxed); }
+.daily-composition { display: flex; flex-wrap: wrap; gap: .65rem 1rem; margin-top: 1.25rem; font-size: var(--text-sm); font-weight: var(--weight-semibold); }
+.daily-composition span { display: inline-flex; align-items: center; gap: .4rem; }
+.daily-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.daily-dot.easy { background: #16865b; } .daily-dot.medium { background: #c58a19; } .daily-dot.hard { background: #c44848; }
+.daily-subjects { display: grid; gap: .7rem; }
+.daily-subject { display: flex; align-items: center; gap: 1rem; width: 100%; min-height: 76px; padding: 1rem 1.15rem; border: var(--border); border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-ink); text-align: left; transition: transform var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out); }
+.daily-subject:hover { transform: translateY(-2px); border-color: var(--color-primary); }
+.daily-subject > .icon:first-child { width: 1.7rem; height: 1.7rem; color: var(--color-primary-strong); }
+.daily-subject span { display: grid; gap: .2rem; flex: 1; }
+.daily-subject strong { font-size: var(--text-md); }
+.daily-subject small { color: var(--color-ink-2); font-size: var(--text-sm); }
+.daily-arrow { color: var(--color-primary-strong); }
+@media (max-width: 760px) { .daily-inner { grid-template-columns: minmax(0, 1fr); } }

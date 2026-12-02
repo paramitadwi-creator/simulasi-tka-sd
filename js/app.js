@@ -97,7 +97,7 @@ let answers = {}, flagged = new Set(), timerId = null, secondsLeft = 600, hasSub
 let checkedAnswers = new Set();
 
 // Versi aset; samakan dengan ?v= pada index.html setiap kali file JS/CSS berubah
-const VERSI_APLIKASI = "2026.11.09-19";
+const VERSI_APLIKASI = "2026.11.29-3";
 // Akses localStorage yang aman: penyimpanan bisa diblokir browser (mis. data situs dimatikan)
 // atau isinya rusak. Bila gagal, aplikasi tetap berjalan; hanya penyimpanannya yang dilewati.
 function bacaPenyimpanan(kunci) { try { return localStorage.getItem(kunci); } catch (e) { return null; } }
@@ -120,7 +120,7 @@ if (!window.kisiKisiTKA) {
 // =====================================================================
 // JUMLAH SOAL, DURASI, KOMPOSISI KESULITAN & BENTUK SOAL PER SESI
 // =====================================================================
-const JUMLAH_SOAL_MODE = { practice: 15, exam: 30, adaptive: 30 };
+const JUMLAH_SOAL_MODE = { practice: 15, exam: 30, adaptive: 30, daily: 15 };
 // Adaptif Matematika: jumlah jawaban minimal per kompetensi sebelum akurasinya
 // ikut menentukan kuota (mencegah 1–2 jawaban membuat kuota ekstrem)
 const AMBANG_SAMPEL_ADAPTIF_MT = 3;
@@ -222,6 +222,23 @@ function acakSalinan(daftar) {
     [hasil[i], hasil[j]] = [hasil[j], hasil[i]];
   }
   return hasil;
+}
+
+// Kuis Harian: algoritma ada di js/kuis-harian.js (window.KuisHarian, diuji alat/uji-kuis-harian.js).
+// 3 mudah, 6 sedang, 6 sulit; merata per elemen kisi-kisi; mengutamakan soal yang belum pernah dipakai.
+function pilihSoalKuisHarian(pool) {
+  const KH = window.KuisHarian;
+  return KH.pilihSoal(pool, {
+    dipakai: KH.bacaRiwayat(bacaObjekTersimpan("tkaDailyRecentIds"), currentSubject),
+    kisiMapel: (window.kisiKisiTKA || {})[currentSubject] || null,
+    indikator: indikatorSoal
+  });
+}
+
+// Simpan semua ID yang pernah muncul per mapel (stok < 400 soal/mapel, ukurannya kecil).
+function simpanRiwayatIDKuisHarian(soal) {
+  const riwayat = window.KuisHarian.catatRiwayat(bacaObjekTersimpan("tkaDailyRecentIds"), currentSubject, soal);
+  tulisPenyimpanan("tkaDailyRecentIds", JSON.stringify(riwayat));
 }
 
 function urutkanMenurutKesulitan(daftar) {
@@ -508,7 +525,7 @@ document.querySelectorAll(".subject-button").forEach(btn => btn.addEventListener
   // Tampilkan jumlah soal & durasi sesuai mapel yang dipilih
   document.querySelectorAll("#setupModal [data-mode-meta]").forEach(el => {
     const m = el.dataset.modeMeta;
-    el.textContent = `${JUMLAH_SOAL_MODE[m]} soal · ${Math.round(durasiSesi(m, currentSubject) / 60)} menit`;
+    el.textContent = m === "daily" ? "15 soal · tanpa batas waktu" : `${JUMLAH_SOAL_MODE[m]} soal · ${Math.round(durasiSesi(m, currentSubject) / 60)} menit`;
   });
   setupModal.hidden = false;
 }));
@@ -517,6 +534,10 @@ setupModal.addEventListener("click", e => { if (e.target === setupModal) setupMo
 $("practiceMode").addEventListener("click", () => beginQuiz("practice"));
 $("examMode").addEventListener("click", () => beginQuiz("exam"));
 $("adaptiveMode").addEventListener("click", () => beginQuiz("adaptive"));
+document.querySelectorAll("[data-daily-subject]").forEach(btn => btn.addEventListener("click", () => {
+  currentSubject = btn.dataset.dailySubject;
+  beginQuiz("daily");
+}));
 $("backHome").addEventListener("click", confirmExitQuiz);
 $("prevButton").addEventListener("click", () => moveQuestion(-1));
 $("nextButton").addEventListener("click", () => moveQuestion(1));
@@ -1033,15 +1054,23 @@ else {
   const pool = [...bankSoal[currentSubject], ...bankAdaptif(currentSubject), ...bankKisi(currentSubject)]
     .filter((q, i, semua) => semua.findIndex(x => x.id === q.id) === i);
 
-  currentQuestions = pilihSoalBerimbang(pool, JUMLAH_SOAL_MODE[mode])
-    .map(q => ({ ...q }));
+  if (mode === "daily") {
+    const hasilHarian = pilihSoalKuisHarian(pool);
+    if (hasilHarian.kekurangan) {
+      alert(`Stok soal tingkat ${hasilHarian.kekurangan.tingkat} belum mencukupi. Dibutuhkan ${hasilHarian.kekurangan.dibutuhkan}, tersedia ${hasilHarian.kekurangan.tersedia}.`);
+      return;
+    }
+    currentQuestions = hasilHarian.soal.map(q => ({ ...q }));
+  } else {
+    currentQuestions = pilihSoalBerimbang(pool, JUMLAH_SOAL_MODE[mode]).map(q => ({ ...q }));
+  }
 }
 currentIndex = 0;
 answers = {};
 flagged = new Set();
 checkedAnswers = new Set();
 hasSubmitted = false;
-secondsLeft = durasiSesi(mode, currentSubject);
+secondsLeft = mode === "daily" ? 0 : durasiSesi(mode, currentSubject);
   setupModal.hidden = true;
   document.querySelector("main").hidden = true;
   document.querySelector("footer").hidden = true;
@@ -1049,15 +1078,15 @@ secondsLeft = durasiSesi(mode, currentSubject);
   quizShell.hidden = false; resultShell.hidden = true;
   $("quizSubjectTitle").textContent = namaMapel[currentSubject];
  $("quizModeLabel").textContent =
-    mode === "practice"
-        ? "Mode latihan"
-        : mode === "adaptive"
-            ? "Latihan adaptif · fokus pada kelemahanmu"
-            : "Mode simulasi · pembahasan setelah selesai";
-  $("timer").hidden = false;
-  $("finishButton").textContent = mode === "practice" ? "Akhiri latihan" : "Selesaikan simulasi";
+    mode === "daily" ? "Kuis Harian · 3 mudah, 6 sedang, 6 sulit" :
+    mode === "practice" ? "Mode latihan" :
+    mode === "adaptive" ? "Latihan adaptif · fokus pada kelemahanmu" :
+    "Mode simulasi · pembahasan setelah selesai";
+  $("timer").hidden = mode === "daily";
+  $("timer").parentElement.hidden = mode === "daily";
+  $("finishButton").textContent = mode === "daily" ? "Selesaikan kuis" : mode === "practice" ? "Akhiri latihan" : "Selesaikan simulasi";
   renderQuestion();
-  startTimer();
+  if (mode !== "daily") startTimer(); else stopTimer();
   window.scrollTo(0, 0);
 }
 function startTimer() {
@@ -1147,10 +1176,21 @@ if (q.stimulus) {
 
 if (q.image) {
   const img = document.createElement("img");
-  // TAMPILAN: pakai berkas versi tetap dari manifest aset (js/aset.js); bila tidak ada, jalur sumber
-  img.src = window.Aset ? window.Aset.src(q.image) : q.image;
+  // Utamakan berkas versi tetap; jika gagal dimuat, coba jalur gambar sumber.
+  const srcVersi = window.Aset ? window.Aset.src(q.image) : q.image;
+  img.src = srcVersi;
   img.alt = q.imageAlt || "Gambar stimulus soal";
-  img.loading = "lazy";
+  // Gambar berada di panel kuis yang awalnya tersembunyi; muat langsung saat soal dirender.
+  img.loading = "eager";
+  img.decoding = "async";
+  img.onerror = () => {
+    if (img.dataset.fallbackTried !== "1" && srcVersi !== q.image) {
+      img.dataset.fallbackTried = "1";
+      img.src = q.image;
+      return;
+    }
+    console.warn("Gambar soal gagal dimuat:", q.id, img.src);
+  };
   stimulusBox.appendChild(img);
 }
 
@@ -1782,6 +1822,7 @@ const dataSesi = {
   diLuarKisi: petaHasil.luar
 };
 
+if (currentMode === "daily") simpanRiwayatIDKuisHarian(currentQuestions);
 riwayatLatihan.unshift(dataSesi);
 
 // Simpan maksimal 100 sesi terakhir
@@ -1792,7 +1833,7 @@ tulisPenyimpanan(
 
 tulisPenyimpanan("tkaSkillProgress", JSON.stringify(progress));
   quizShell.hidden = true; resultShell.hidden = false;
-  $("resultTitle").textContent = currentMode === "exam" ? "Simulasi selesai!" : "Latihan selesai!";
+  $("resultTitle").textContent = currentMode === "daily" ? "Kuis harian selesai!" : currentMode === "exam" ? "Simulasi selesai!" : "Latihan selesai!";
   $("scoreValue").textContent = score;
   $("resultSummary").textContent = `Kamu menjawab benar ${correct} dari ${currentQuestions.length} soal. Terus berlatih untuk meningkatkan pemahamanmu.`;
   $("resultStats").innerHTML = `<div><strong>${correct}</strong>Jawaban benar</div><div><strong>${currentQuestions.length - correct}</strong>Belum tepat</div><div><strong>${answered}</strong>Soal terjawab</div><div><strong>${flagged.size}</strong>Ditandai ragu-ragu</div>`;
