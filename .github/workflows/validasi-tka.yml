@@ -7,7 +7,8 @@ on:
   push:
     branches:
       - fitur/durasi-mapel-75-menit
-      - fix/n2-prioritas-soal-baru
+  # PR ke fitur/kuis-harian (mis. PR #6) sudah tervalidasi lewat pull_request,
+  # jadi branch perbaikan sementara tidak perlu pemicu push sendiri.
   pull_request:
     branches:
       - main
