@@ -209,12 +209,12 @@
       const isiIndikator = m.n == null ? 0 : perIndikator[m.n] || 0;
       return [
         m.bentuk === bentukSlot ? 1 : 0,
-        // Setelah bentuk cocok, prioritaskan soal yang belum pernah dipakai.
-        // Pemerataan elemen/indikator tidak boleh membuat soal lama menang
-        // atas soal baru, termasuk soal yang belum memiliki indikator.
+        // Batas indikator lebih kuat daripada preferensi kebaruan:
+        // soal baru hanya menang di antara kandidat yang masih memenuhi
+        // batas maksimal indikator. Soal tanpa indikator tetap netral.
+        isiIndikator < MAKS_PER_INDIKATOR ? 1 : 0,
         m.segar ? 1 : 0,
         kuota ? (adaKuota ? (isi < kuota[m.e] + TOLERANSI_ELEMEN ? 1 : 0) : 0) : 0,
-        isiIndikator < MAKS_PER_INDIKATOR ? 1 : 0,
         kuota ? (adaKuota ? (isi < kuota[m.e] ? 1 : 0) : -1) : 0,
         m.n != null && isiIndikator === 0 ? 1 : 0,
         m.bentuk === "PGK" && (target.jenisPGK[q.type] || 0) > (perJenis[q.type] || 0) ? 1 : 0
