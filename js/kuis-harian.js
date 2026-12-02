@@ -6,12 +6,13 @@
 // Tidak membaca/menulis localStorage dan tidak menyentuh DOM; acak memakai rng
 // yang diinjeksi (default Math.random) agar hasil tes bisa deterministik.
 //
-// Aturan pemilihan (keputusan audit L-3 varian C, diperbaiki N-1 opsi 1):
+// Aturan pemilihan (keputusan audit L-3 varian C, N-1 opsi 1, N-2, audit PR #6):
 //  1. Tepat 15 soal: 3 mudah, 6 sedang, 6 sulit; tanpa ID ganda.
-//  2. Bentuk soal: sepertiga PGK (5 = 3 pilih-banyak + 2 kategori). Sebaran PGK
-//     per tingkat diambil dari stok yang belum pernah dipakai bila stok itu masih
-//     cukup untuk 5 PGK; bila tidak, dari seluruh stok (PGK lama dipakai ulang
-//     sehingga PGK tetap terwakili).
+//  2. Bentuk soal: sepertiga PGK (5 = 3 pilih-banyak + 2 kategori) selama stok
+//     memungkinkan. Slot PGK per tingkat diambil dulu dari stok yang belum pernah
+//     dipakai; kekurangannya diisi PGK lama mengikuti sebaran target seluruh stok
+//     (tingkat yang paling kurang dari targetnya lebih dulu), sehingga saat semua
+//     soal sudah dipakai sebarannya sama dengan target seluruh stok.
 //  3. Kompetensi: kuota per elemen kisi-kisi sebanding jumlah indikatornya;
 //     kuota boleh terlampaui 1 soal. Satu indikator paling banyak
 //     MAKS_PER_INDIKATOR soal per sesi.
@@ -21,8 +22,9 @@
 //       jenis PGK masih kurang → acak.
 //     Fallback terdokumentasi (hanya bila tidak ada kandidat yang lebih baik):
 //     bentuk lain di tingkat yang sama → elemen melewati toleransi → indikator
-//     melewati batas → soal yang pernah dipakai. Soal tanpa indikator selalu
-//     menjadi cadangan terakhir pada urutan elemen.
+//     melewati batas → soal yang pernah dipakai. Soal tanpa indikator netral pada
+//     toleransi elemen dan batas indikator, tetapi kalah dari soal berelemen pada
+//     urutan "elemen masih kurang".
 // =====================================================================
 (function (akar) {
   "use strict";
@@ -149,23 +151,55 @@
     }));
 
     const segar = valid.filter((q) => info.get(q.id).segar);
-    const cukupSegar = URUTAN.every((t) => segar.filter((q) => q.difficulty === t).length >= KOMPOSISI[t]);
-    // Sebaran PGK dari stok segar hanya bila stok segar masih memenuhi jumlah PGK yang
-    // bisa dicapai seluruh stok; bila tidak, pakai seluruh stok agar PGK tetap terwakili.
     const jumlahPGK = (t) => URUTAN.reduce((a, k) => a + t.sel[k + "|PGK"], 0);
+    // Sebaran PGK per tingkat (N-2, diperbaiki audit H-1):
+    //  - Slot PGK diambil dulu dari stok segar (targetBentuk atas stok segar), sehingga
+    //    tingkat yang PGK segarnya habis tidak memaksa soal lama terpilih lebih awal.
+    //  - Kekurangan terhadap jumlah PGK seluruh stok diisi dari PGK lama mengikuti
+    //    sebaran targetSemua: tingkat yang paling jauh di bawah targetnya diisi lebih
+    //    dulu, satu per satu. Kekurangan tidak ditumpuk ke tingkat berstok terbanyak.
+    //  - Akibatnya, saat semua soal sudah pernah dipakai, sebaran PGK sama dengan
+    //    targetSemua, dan setiap tingkat yang punya stok PGK tetap mendapat slot.
     const targetSemua = targetBentuk(valid, KOMPOSISI);
-    const targetSegar = cukupSegar ? targetBentuk(segar, KOMPOSISI) : null;
-    const target = targetSegar && jumlahPGK(targetSegar) >= jumlahPGK(targetSemua) ? targetSegar : targetSemua;
+    const targetSegar = targetBentuk(segar, KOMPOSISI);
+    const target = { sel: { ...targetSegar.sel }, jenisPGK: { pgk: 0, pgk_kategori: 0 } };
+    const stokPGKLama = {};
+    URUTAN.forEach((t) => {
+      stokPGKLama[t] = valid.filter((q) => q.difficulty === t && info.get(q.id).bentuk === "PGK" && !info.get(q.id).segar).length;
+    });
+    const pakaiLama = { mudah: 0, sedang: 0, sulit: 0 };
+    const defisit = (t) => targetSemua.sel[t + "|PGK"] - target.sel[t + "|PGK"];
+    let sisaPGK = Math.max(0, jumlahPGK(targetSemua) - jumlahPGK(target));
+    while (sisaPGK > 0) {
+      const calon = URUTAN.filter((t) => target.sel[t + "|PGK"] < KOMPOSISI[t] && pakaiLama[t] < stokPGKLama[t]);
+      if (!calon.length) break;
+      calon.sort((a, b) =>
+        defisit(b) - defisit(a) ||
+        target.sel[a + "|PGK"] / KOMPOSISI[a] - target.sel[b + "|PGK"] / KOMPOSISI[b] ||
+        URUTAN.indexOf(b) - URUTAN.indexOf(a)
+      );
+      const t = calon[0];
+      target.sel[t + "|PGK"]++;
+      target.sel[t + "|PG"]--;
+      pakaiLama[t]++;
+      sisaPGK--;
+    }
+    const totalPGKTarget = jumlahPGK(target);
+    const pilihBanyak = Math.round(totalPGKTarget * PORSI_PGK_PILIH_BANYAK);
+    target.jenisPGK = { pgk: pilihBanyak, pgk_kategori: totalPGKTarget - pilihBanyak };
 
-    // Slot: sel dengan stok segar paling sedikit per slot diisi lebih dulu
+    // Slot: sel dengan stok segar paling sedikit per slot diisi lebih dulu; bila seri
+    // (misalnya semua soal sudah pernah dipakai), sel dengan stok total paling sedikit
+    // lebih dulu agar sel yang kandidatnya sedikit tidak kehabisan ruang elemen.
     const urutanSel = Object.keys(target.sel)
       .filter((sel) => target.sel[sel] > 0)
       .map((sel) => {
         const [t, b] = sel.split("|");
-        const stok = segar.filter((q) => q.difficulty === t && info.get(q.id).bentuk === b).length;
-        return { sel, langka: stok / target.sel[sel], undi: rng() };
+        const diSel = valid.filter((q) => q.difficulty === t && info.get(q.id).bentuk === b);
+        const stok = diSel.filter((q) => info.get(q.id).segar).length;
+        return { sel, langka: stok / target.sel[sel], langkaTotal: diSel.length / target.sel[sel], undi: rng() };
       })
-      .sort((a, b) => a.langka - b.langka || a.undi - b.undi);
+      .sort((a, b) => a.langka - b.langka || a.langkaTotal - b.langkaTotal || a.undi - b.undi);
 
     const terpilih = [];
     const idTerpilih = new Set();
@@ -179,8 +213,16 @@
       const adaKuota = kuota && m.e >= 0;
       const isiIndikator = m.n == null ? 0 : perIndikator[m.n] || 0;
       return [
+        // Bentuk slot lebih dulu agar jumlah PGK sesuai target (audit M-1):
+        // kuota elemen tidak boleh menggugurkan slot PGK menjadi PG.
         m.bentuk === bentukSlot ? 1 : 0,
-        kuota ? (adaKuota ? (isi < kuota[m.e] + TOLERANSI_ELEMEN ? 1 : 0) : -1) : 0,
+        // Di antara bentuk yang sesuai, jangan memilih soal yang melampaui
+        // kuota+toleransi elemen bila masih ada kandidat di bawahnya.
+        // Soal tanpa indikator tidak menambah isi elemen sehingga netral.
+        kuota ? (adaKuota ? (isi < kuota[m.e] + TOLERANSI_ELEMEN ? 1 : 0) : 1) : 1,
+        // Batas indikator lebih kuat daripada preferensi kebaruan:
+        // soal baru hanya menang di antara kandidat yang masih memenuhi
+        // batas maksimal indikator. Soal tanpa indikator tetap netral.
         isiIndikator < MAKS_PER_INDIKATOR ? 1 : 0,
         m.segar ? 1 : 0,
         kuota ? (adaKuota ? (isi < kuota[m.e] ? 1 : 0) : -1) : 0,

@@ -211,6 +211,60 @@ uji("40 rangkaian × 75 sesi per mapel (±3–5 siklus): setiap sesi 3/6/6, ID u
   }
 });
 
+// ---------- 4b. Keadaan tunak & jaminan 5 PGK (audit PR #6: H-1, M-1) ----------
+uji("Keadaan tunak (semua soal pernah dipakai, 100 sesi per mapel): sebaran PGK per tingkat = target seluruh stok, tiap tingkat berstok PGK tetap terpilih", () => {
+  for (const mapel of Object.keys(POOL)) {
+    const pool = POOL[mapel];
+    const target = KH.targetBentuk(pool).sel;
+    const semua = pool.map((q) => q.id);
+    const nEl = kisi[mapel].elemen.length;
+    const terpilih = { mudah: 0, sedang: 0, sulit: 0 };
+    const r = rngBenih(800000);
+    for (let sesi = 1; sesi <= 100; sesi++) {
+      const hasil = KH.pilihSoal(pool, opsi(mapel, r, semua));
+      const label = `${mapel} tunak sesi ${sesi}`;
+      periksaSesi(hasil, label);
+      const pgk = hasil.soal.filter((q) => q.type !== "pg");
+      assert.strictEqual(pgk.length, 5, label + ": PGK harus 5");
+      for (const t of KH.URUTAN) {
+        const n = pgk.filter((q) => q.difficulty === t).length;
+        assert.strictEqual(n, target[t + "|PGK"], `${label}: PGK ${t} ${n}, target ${target[t + "|PGK"]}`);
+        terpilih[t] += n;
+      }
+      const perInd = hitung(hasil.soal.filter((q) => indikatorSoal(q)), indikatorSoal);
+      assert.ok(Math.max(...Object.values(perInd)) <= KH.MAKS_PER_INDIKATOR, label + ": indikator mendominasi");
+      const el = Array(nEl).fill(0);
+      hasil.soal.forEach((q) => { const e = elemenSoal(mapel, q); if (e >= 0) el[e]++; });
+      el.forEach((v, e) => assert.ok(v <= hasil.kuota[e] + KH.TOLERANSI_ELEMEN, `${label}: elemen ${e} = ${v}`));
+    }
+    for (const t of KH.URUTAN) {
+      const stok = pool.filter((q) => q.difficulty === t && q.type !== "pg").length;
+      if (stok) assert.ok(terpilih[t] > 0, `${mapel}: PGK ${t} (stok ${stok}) tidak pernah terpilih dalam keadaan tunak`);
+    }
+    ringkasan[mapel + "_pgk_tunak"] = KH.URUTAN.map((t) => terpilih[t]).join("/");
+  }
+});
+
+uji("Bank buatan: semua PGK di elemen berkuota kecil tetap menghasilkan 5 PGK", () => {
+  const indikator = {};
+  for (let i = 1; i <= 10; i++) indikator[i] = "Indikator " + i;
+  const kisiBuatan = { indikator, elemen: [{ nomor: [1] }, { nomor: [2, 3, 4, 5, 6, 7, 8, 9, 10] }] };
+  const soal = (id, difficulty, type, n) => ({ id, difficulty, type, indikator: n });
+  const pool = [];
+  for (let i = 0; i < 5; i++) pool.push(soal("BM" + i, "mudah", "pg", 2 + (i % 9)));
+  for (let i = 0; i < 10; i++) pool.push(soal("BS" + i, "sedang", "pg", 2 + (i % 9)));
+  for (let i = 0; i < 10; i++) pool.push(soal("BH" + i, "sulit", "pg", 2 + (i % 9)));
+  for (let i = 0; i < 10; i++) pool.push(soal("BK" + i, "sulit", i % 2 ? "pgk" : "pgk_kategori", 1));
+  const semua = pool.map((q) => q.id);
+  for (let i = 0; i < 200; i++) {
+    for (const dipakai of [[], semua]) {
+      const hasil = KH.pilihSoal(pool, { kisiMapel: kisiBuatan, rng: rngBenih(600000 + i), dipakai });
+      periksaSesi(hasil, `bank buatan ${i}`);
+      assert.strictEqual(hasil.soal.filter((q) => q.type !== "pg").length, 5, `bank buatan ${i}: PGK harus 5 walau elemen berkuota kecil terlampaui`);
+    }
+  }
+});
+
 uji("Stok tingkat kurang: kekurangan dilaporkan, tidak ada soal", () => {
   const pool = POOL.ipas.filter((q) => q.difficulty !== "sulit").concat(POOL.ipas.filter((q) => q.difficulty === "sulit").slice(0, 4));
   const hasil = KH.pilihSoal(pool, opsi("ipas", rngBenih(1)));
