@@ -106,9 +106,10 @@ document.addEventListener("DOMContentLoaded", function () {
                     elSelisih.appendChild(ikon);
                 }
                 elSelisih.append(
-                    naik ? "Naik " + formatNilai(selisih) + " poin dari nilai awal"
+                    "Simulasi Ujian terakhir: " +
+                    (naik ? "Naik " + formatNilai(selisih) + " poin dari nilai awal"
                         : turun ? "Turun " + formatNilai(Math.abs(selisih)) + " poin dari nilai awal"
-                            : "Sama dengan nilai awal"
+                            : "Sama dengan nilai awal")
                 );
             }
         }
