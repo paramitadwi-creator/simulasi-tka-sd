@@ -45,14 +45,19 @@ document.addEventListener("DOMContentLoaded", function () {
         const progres = bacaJSON("tkaSkillProgress", {},
             v => v && typeof v === "object" && !Array.isArray(v));
 
-        // NILAI AWAL TRYOUT
-        const nilaiAwal = profil.hasilTryout?.[subjek];
+        // NILAI AWAL TRYOUT: hanya angka finite dalam rentang 0-100 yang sah.
+        const kandidatNilaiAwal = profil.hasilTryout?.[subjek];
+        const nilaiAwal = typeof kandidatNilaiAwal === "number" &&
+            Number.isFinite(kandidatNilaiAwal) &&
+            kandidatNilaiAwal >= 0 && kandidatNilaiAwal <= 100
+            ? kandidatNilaiAwal
+            : null;
 
         document.getElementById("nilaiAwal").textContent =
             formatNilai(nilaiAwal);
 
         document.getElementById("infoNilaiAwal").textContent =
-            "Nilai awal " + namaMap[subjek];
+            "Nilai awal · Tryout 25 November 2026";
 
         // RIWAYAT KHUSUS MATA PELAJARAN
         const riwayatMapel = riwayat.filter(
@@ -60,6 +65,10 @@ document.addEventListener("DOMContentLoaded", function () {
         );
 
         const sesiTerakhir = riwayatMapel[0];
+        // Perbandingan baseline hanya adil terhadap mode Simulasi Ujian (exam).
+        const sesiSimulasiTerakhir = riwayatMapel.find(
+            sesi => sesi.mode === "exam"
+        );
 
         // NILAI LATIHAN TERAKHIR
         document.getElementById("nilaiTerakhir").textContent =
@@ -72,15 +81,18 @@ document.addEventListener("DOMContentLoaded", function () {
                 ? "Latihan terakhir " + namaMap[subjek]
                 : "Belum ada latihan " + namaMap[subjek];
 
-        // TAMPILAN: selisih nilai terakhir terhadap nilai awal (ikon + teks, bukan warna saja)
+        // TAMPILKAN selisih hanya untuk Simulasi Ujian, bukan kuis/latihan.
         const elSelisih = document.getElementById("selisihNilai");
         if (elSelisih) {
-            const adaKeduanya = sesiTerakhir &&
-                typeof sesiTerakhir.nilai === "number" &&
+            const nilaiSimulasi = sesiSimulasiTerakhir?.nilai;
+            const adaKeduanya = sesiSimulasiTerakhir &&
+                typeof nilaiSimulasi === "number" &&
+                Number.isFinite(nilaiSimulasi) &&
+                nilaiSimulasi >= 0 && nilaiSimulasi <= 100 &&
                 typeof nilaiAwal === "number";
             elSelisih.hidden = !adaKeduanya;
             if (adaKeduanya) {
-                const selisih = Math.round((sesiTerakhir.nilai - nilaiAwal) * 10) / 10;
+                const selisih = Math.round((nilaiSimulasi - nilaiAwal) * 10) / 10;
                 const naik = selisih > 0, turun = selisih < 0;
                 elSelisih.className = "trend " + (naik ? "trend--up" : turun ? "trend--down" : "trend--flat");
                 elSelisih.innerHTML = "";
@@ -94,9 +106,10 @@ document.addEventListener("DOMContentLoaded", function () {
                     elSelisih.appendChild(ikon);
                 }
                 elSelisih.append(
-                    naik ? "Naik " + formatNilai(selisih) + " poin dari nilai awal"
+                    "Simulasi Ujian terakhir: " +
+                    (naik ? "Naik " + formatNilai(selisih) + " poin dari nilai awal"
                         : turun ? "Turun " + formatNilai(Math.abs(selisih)) + " poin dari nilai awal"
-                            : "Sama dengan nilai awal"
+                            : "Sama dengan nilai awal")
                 );
             }
         }
