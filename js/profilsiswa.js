@@ -6,10 +6,12 @@ window.profilSiswa = {
   id: "siswa-01",
   nama: "Siswa 01",
 
+  // Baseline diperbarui dari hasil Tryout 25 November 2026.
+  // Nilai sumber pada PDF berskala 0-10 dan dikonversi ke skala 0-100.
   hasilTryout: {
-    matematika: 80,
-    bahasa: 98.9,
-    ipas: 85.6
+    matematika: 68,
+    bahasa: 96,
+    ipas: 84
   },
 
   // PRIORITAS PEMBELAJARAN MATEMATIKA
