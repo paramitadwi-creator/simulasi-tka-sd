@@ -208,13 +208,15 @@
       const adaKuota = kuota && m.e >= 0;
       const isiIndikator = m.n == null ? 0 : perIndikator[m.n] || 0;
       return [
+        // Batas pemerataan elemen adalah pagar utama: jangan memilih soal
+        // yang melampaui kuota+toleransi bila masih ada kandidat di bawahnya.
+        kuota ? (adaKuota ? (isi < kuota[m.e] + TOLERANSI_ELEMEN ? 1 : 0) : 1) : 1,
         m.bentuk === bentukSlot ? 1 : 0,
         // Batas indikator lebih kuat daripada preferensi kebaruan:
         // soal baru hanya menang di antara kandidat yang masih memenuhi
         // batas maksimal indikator. Soal tanpa indikator tetap netral.
         isiIndikator < MAKS_PER_INDIKATOR ? 1 : 0,
         m.segar ? 1 : 0,
-        kuota ? (adaKuota ? (isi < kuota[m.e] + TOLERANSI_ELEMEN ? 1 : 0) : 0) : 0,
         kuota ? (adaKuota ? (isi < kuota[m.e] ? 1 : 0) : -1) : 0,
         m.n != null && isiIndikator === 0 ? 1 : 0,
         m.bentuk === "PGK" && (target.jenisPGK[q.type] || 0) > (perJenis[q.type] || 0) ? 1 : 0
