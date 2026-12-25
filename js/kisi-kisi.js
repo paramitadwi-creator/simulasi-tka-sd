@@ -166,6 +166,8 @@ window.kisiKisiTKA = {
     MT38: 5, MT39: 23, MT41: 18, MT42: 20, MT45: 27, MT46: 27, MT48: 3, MT49: 23, MT50: 7, MT51: 29,
     MT20: 22, MT23: 18, MT26: 15, MT43: 18, MT44: 15,
     MT14: 31, MT34: 31,
+    "TRY-MT-28": 4, "TRY-MT-35": 24, "TRY-MT-41": 21, "TRY-MT-46": 18,
+    "TRY-BIN-19": 14,
     BI01: 4, BI02: 3, BI03: 16, BI05: 14,
     IP02: 16, IP03: 23, IP04: 12
   }

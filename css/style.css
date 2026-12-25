@@ -104,7 +104,9 @@ body {
   line-height: var(--leading-normal);
   color: var(--color-ink);
   background: var(--color-surface);
+  padding-top: 72px;
 }
+html.sesi-aktif body { padding-top: 0; }
 h1, h2, h3, h4 { line-height: var(--leading-tight); font-weight: var(--weight-bold); text-wrap: balance; }
 button, a, input, select { font: inherit; }
 button { cursor: pointer; }
@@ -313,7 +315,11 @@ summary:focus-visible,
 
 /* ---------- 4.1 Navigasi atas ---------- */
 .navbar {
-  position: relative;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: var(--z-menu);
   display: flex;
   align-items: center;
   gap: var(--space-5);
@@ -1372,6 +1378,7 @@ footer small { font-size: var(--text-sm); color: var(--color-on-dark-2); }
 
 @media (max-width: 559.98px) {
   :root { --gutter: 5%; }
+  body { padding-top: 64px; }
   .navbar { min-height: 64px; }
   .hero-cta { width: 100%; }
   .package-card { padding: var(--space-5); }
