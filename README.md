@@ -20,7 +20,7 @@ Simulasi TKA & TKAD untuk jenjang SD/MI berbasis web statis. Aplikasi menyediaka
 ## Teknologi
 
 - HTML5, CSS3, dan JavaScript vanilla.
-- Tanpa framework atau package manager.
+- Tanpa framework dan tanpa dependensi npm; `package.json` menyediakan skrip validasi dan tes.
 - `localStorage` untuk profil, pengerjaan aktif, riwayat, dan laporan.
 - Node.js untuk validator dan uji logika pada lingkungan GitHub Actions.
 - GitHub Actions untuk validasi otomatis.
@@ -35,7 +35,11 @@ python3 -m http.server 8080
 
 Buka `http://localhost:8080/index.html`.
 
-Untuk penggunaan Node.js versi minimum yang digunakan CI saat ini adalah Node.js 26.
+Pemeriksaan proyek menggunakan Node.js 26 atau lebih baru. Tidak perlu menjalankan `npm install` karena tidak ada dependensi:
+
+```bash
+npm run check
+```
 
 ## Struktur Direktori
 
@@ -77,14 +81,11 @@ Data tidak sinkron antarperangkat, browser, atau profil. Data dapat hilang bila 
 Jalankan semua pemeriksaan dari workflow CI:
 
 ```bash
-node alat/validasi-bank-utama.js
-node alat/validasi-sinkron-mat.js
-node validasi-bank.js
-node alat/versi-aset.js --periksa
-node alat/uji-laporan.js
-node alat/uji-profil-laporan.js
-node alat/uji-kuis-harian.js
+npm run validate
+npm test
 ```
+
+`npm run validate` menjalankan pemeriksaan bank soal dan aset; `npm test` menjalankan tes laporan, profil, dan Kuis Harian. Jalankan `npm run validate:bank`, `npm run test:reports`, `npm run test:profile`, atau `npm run test:daily-quiz` untuk menjalankan satu pemeriksaan tertentu.
 
 Status saat README ini dibuat:
 
@@ -126,7 +127,7 @@ Status saat README ini dibuat:
 #### Prioritas menengah
 
 1. **Pisahkan konfigurasi build/development.**
-   Tambahkan `package.json` dan skrip standar untuk lint, validasi, uji, serta server lokal.
+   Skrip validasi dan tes sekarang distandarkan melalui `package.json`. Belum ada proses build atau linter karena proyek tidak menggunakan bundler/framework dan belum menetapkan aturan lint; server lokal tetap dapat dijalankan dengan Python.
 2. **Sederhanakan versi aset dan cache busting.**
    Sistem aset berbasis hash sudah baik, tetapi banyak parameter versi manual pada tag `<script>` dan `<link>`.
 3. **Tambahkan test terhadap kerusakan penyimpanan.**

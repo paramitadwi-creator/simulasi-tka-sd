@@ -1,0 +1,21 @@
+{
+  "name": "simulasi-tka-sd-mi",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aplikasi latihan TKA dan TKAD SD/MI berbasis web statis",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "validate:bank": "node alat/validasi-bank-utama.js",
+    "validate:sync": "node alat/validasi-sinkron-mat.js",
+    "validate:legacy-bank": "node validasi-bank.js",
+    "validate:assets": "node alat/versi-aset.js --periksa",
+    "validate": "npm run validate:bank && npm run validate:sync && npm run validate:legacy-bank && npm run validate:assets",
+    "test:reports": "node alat/uji-laporan.js",
+    "test:profile": "node alat/uji-profil-laporan.js",
+    "test:daily-quiz": "node alat/uji-kuis-harian.js",
+    "test": "npm run test:reports && npm run test:profile && npm run test:daily-quiz",
+    "check": "npm run validate && npm test"
+  }
+}
