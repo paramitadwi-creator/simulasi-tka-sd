@@ -40,24 +40,24 @@ jobs:
 
       # Setiap langkah berhenti dan menggagalkan workflow bila validatornya keluar dengan kode ≠ 0.
       - name: Validasi bank soal utama
-        run: node alat/validasi-bank-utama.js
+        run: npm run validate:bank
 
       - name: Validasi sinkron soal MAT
-        run: node alat/validasi-sinkron-mat.js
+        run: npm run validate:sync
 
       - name: Validasi bank soal latihan
-        run: node validasi-bank.js
+        run: npm run validate:legacy-bank
 
       - name: Periksa versi aset gambar
-        run: node alat/versi-aset.js --periksa
+        run: npm run validate:assets
 
       # Uji fungsi murni laporan orang tua (rekap, status penguasaan, teks & tautan WhatsApp)
       - name: Uji laporan orang tua
-        run: node alat/uji-laporan.js
+        run: npm run test:reports
 
       - name: Uji profil laporan orang tua
-        run: node alat/uji-profil-laporan.js
+        run: npm run test:profile
 
       # Uji algoritma Kuis Harian (js/kuis-harian.js): 3/6/6, pemerataan kompetensi, PG/PGK, riwayat
       - name: Uji Kuis Harian
-        run: node alat/uji-kuis-harian.js
+        run: npm run test:daily-quiz
