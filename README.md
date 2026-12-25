@@ -41,6 +41,14 @@ Pemeriksaan proyek menggunakan Node.js 26 atau lebih baru. Tidak perlu menjalank
 npm run check
 ```
 
+Setelah mengubah berkas CSS/JavaScript yang dirujuk `index.html` atau `latihan.html`, perbarui query cache-busting berbasis hash dengan:
+
+```bash
+npm run versions:update
+```
+
+Pastikan hash URL cocok dengan isi berkas melalui `npm run versions:check` atau `npm run check`. Versi gambar immutable tetap dikelola terpisah oleh `node alat/versi-aset.js`. Workflow GitHub Actions belum menjalankan pemeriksaan hash CSS/JavaScript.
+
 ## Struktur Direktori
 
 ```text
@@ -52,7 +60,7 @@ npm run check
 ├── latihan.css                # Gaya khusus latihan lama
 ├── js/                        # Modul aplikasi utama, bank soal, dan laporan
 ├── assets/images/             # Stimulus, kisi-kisi, dan aset soal
-├── alat/                      # Validator dan pengujian Node.js
+├── alat/                      # Validator, generator versi aset, dan pengujian Node.js
 ├── *.js                       # Modul halaman latihan lama
 ├── validasi-bank.js           # Validator bank soal latihan lama
 └── .github/workflows/         # Workflow validasi GitHub Actions
@@ -78,14 +86,14 @@ Data tidak sinkron antarperangkat, browser, atau profil. Data dapat hilang bila 
 
 ## Validasi dan Pengujian
 
-Jalankan semua pemeriksaan dari workflow CI:
+Jalankan seluruh validator dan tes secara lokal:
 
 ```bash
 npm run validate
 npm test
 ```
 
-`npm run validate` menjalankan pemeriksaan bank soal dan aset; `npm test` menjalankan tes laporan, profil, dan Kuis Harian. Jalankan `npm run validate:bank`, `npm run test:reports`, `npm run test:profile`, atau `npm run test:daily-quiz` untuk menjalankan satu pemeriksaan tertentu.
+`npm run validate` menjalankan pemeriksaan bank soal, aset, dan hash cache CSS/JavaScript; `npm test` menjalankan tes laporan, profil, dan Kuis Harian. Jalankan `npm run validate:bank`, `npm run test:reports`, `npm run test:profile`, atau `npm run test:daily-quiz` untuk menjalankan satu pemeriksaan tertentu. Workflow GitHub Actions belum menjalankan pemeriksaan hash cache CSS/JavaScript.
 
 Status saat README ini dibuat:
 
@@ -129,7 +137,7 @@ Status saat README ini dibuat:
 1. **Pisahkan konfigurasi build/development.**
    Skrip validasi dan tes sekarang distandarkan melalui `package.json`. Belum ada proses build atau linter karena proyek tidak menggunakan bundler/framework dan belum menetapkan aturan lint; server lokal tetap dapat dijalankan dengan Python.
 2. **Sederhanakan versi aset dan cache busting.**
-   Sistem aset berbasis hash sudah baik, tetapi banyak parameter versi manual pada tag `<script>` dan `<link>`.
+   Query versi CSS/JavaScript kini diperbarui otomatis berdasarkan hash berkas dan dapat divalidasi dengan `npm run versions:check`. Hubungkan pemeriksaan tersebut ke GitHub Actions pada perubahan workflow berikutnya.
 3. **Tambahkan test terhadap kerusakan penyimpanan.**
    Perlu cakupan browser untuk `localStorage` penuh, diblokir, berubah manual, dan migrasi skema riwayat.
 4. **Perbaiki konsistensi data dan bank soal.**

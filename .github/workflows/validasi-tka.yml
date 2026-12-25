@@ -1,6 +1,6 @@
 name: Validasi Simulasi TKA SD
 
-# Menjalankan empat validator bank soal & aset, dua uji laporan orang tua, dan uji Kuis Harian pada
+# Menjalankan validator bank soal, aset, versi cache CSS/JavaScript, dan tes logika pada
 # setiap push ke branch fitur dan setiap Pull Request menuju main atau branch integrasi Kuis Harian. Semuanya hanya memakai
 # modul bawaan Node.js (fs, path, vm, crypto, assert), jadi tidak ada dependency yang perlu dipasang.
 on:
@@ -50,6 +50,9 @@ jobs:
 
       - name: Periksa versi aset gambar
         run: npm run validate:assets
+
+      - name: Periksa versi cache CSS dan JavaScript
+        run: npm run versions:check
 
       # Uji fungsi murni laporan orang tua (rekap, status penguasaan, teks & tautan WhatsApp)
       - name: Uji laporan orang tua
