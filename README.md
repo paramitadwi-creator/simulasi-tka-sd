@@ -96,7 +96,7 @@ Status saat README ini dibuat:
 - Uji laporan: 48 pengujian lolos.
 - Uji profil laporan: 13 pengujian lolos.
 - Uji kuis harian: 15 pengujian lolos.
-- Validator bank utama masih melaporkan 28 soal yang belum memiliki indikator kisi-kisi.
+- Validator bank utama masih melaporkan 23 soal yang belum memiliki indikator kisi-kisi. Lima soal yang selaras langsung dengan indikator yang tersedia sudah dipetakan; soal lainnya perlu ditinjau terhadap cakupan kisi-kisi sebelum dipetakan.
 
 ## Analisa Proyek Saat Ini
 
@@ -112,8 +112,8 @@ Status saat README ini dibuat:
 
 #### Prioritas tinggi
 
-1. **Lengkapi indikator kisi-kisi.**
-   Saat ini 28 soal pada bank utama belum terhubung ke indikator, sehingga soal tersebut tidak masuk peta hasil secara maksimal.
+1. **Tinjau kelengkapan indikator kisi-kisi.**
+   Saat ini 23 soal pada bank utama belum terhubung ke indikator yang tersedia. Sebagian topiknya belum diwakili kisi-kisi saat ini; jangan memetakan secara paksa karena dapat membuat peta hasil belajar menyesatkan. Tinjau kesesuaian kurikulum, lalu tambahkan indikator bila memang dibutuhkan.
 2. **Hilangkan duplikasi arsitektur lama dan baru.**
    Repository memiliki `index.html`/`js/` modern serta `latihan.html`/modul akar lama. Integrasikan kembali atau tetapkan satu implementasi utama untuk mengurangi biaya pemeliharaan.
 3. **Tambahkan pengujian browser otomatis.**
